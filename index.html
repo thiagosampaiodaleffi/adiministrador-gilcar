@@ -91,7 +91,7 @@ a.wa{color:#6be3a2;text-decoration:none;font-weight:600}
     <h2>Ativar seu painel</h2>
     <p class="sub" style="text-align:left">Esta conta ainda não é a administradora. Digite o código de ativação que você recebeu. Ele só funciona uma vez.</p>
     <form id="claimForm">
-      <label>Código de ativação<input id="code" autocomplete="off" maxlength="30" style="text-transform:uppercase"></label>
+      <label>Código de ativação<input id="code" autocomplete="off" maxlength="30"></label>
       <button class="btn" style="width:100%">Ativar</button>
       <p class="err" id="claimMsg" role="alert"></p>
     </form>
@@ -212,7 +212,7 @@ $("#loginForm").onsubmit=async e=>{
 };
 $("#claimForm").onsubmit=async e=>{
   e.preventDefault(); const m=$("#claimMsg"); m.textContent="";
-  try{ const ok=await rpc("gilcar_claim_admin",{p_code:$("#code").value.trim().toUpperCase()}); if(ok) return start(); m.textContent="Código inválido ou o painel já foi ativado."; }
+  try{ const ok=await rpc("gilcar_claim_admin",{p_code:$("#code").value.trim()}); if(ok) return start(); m.textContent="Código inválido ou o painel já foi ativado."; }
   catch(x){ m.textContent=x.message; }
 };
 const logout=()=>{ saveSession(null); location.reload(); };
