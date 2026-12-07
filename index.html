@@ -88,6 +88,11 @@ body{background:radial-gradient(1200px 500px at 50% -200px,#2a0b0e 0,var(--bg) 7
 .tbl thead th{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--line)}
 .tbl tbody tr{border-bottom:1px solid #1f1f25}.tbl tbody tr.hoje td{background:rgba(227,6,19,.12)}.tbl tfoot td{font-weight:800;border-top:2px solid var(--line)}
 .tbl td.z{color:#5d5d68}
+.op{margin-bottom:14px}.op>header{display:flex;align-items:center;gap:10px;margin-bottom:4px}.op>header h2{margin:0;flex:1}
+.op .cnt{min-width:30px;text-align:center;font-weight:800;padding:2px 10px;border-radius:20px;background:#202027}.op .cnt.on{background:var(--red)}
+.op .sub2{color:var(--mut);font-size:13px;margin-bottom:8px}
+.oi{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}.oi .tx{flex:1;min-width:180px}.oi b{display:block}.oi small{color:var(--mut)}
+.oi .bt{display:flex;gap:6px;flex-wrap:wrap}
 .logo{height:30px;width:auto;display:block;opacity:.9}.logo.big{height:56px;margin:0 auto 10px}
 header.top h1{display:flex;align-items:center;gap:12px;font-size:15px;font-weight:600;color:var(--mut)}
 header.top .wrap{min-height:56px}
@@ -146,6 +151,7 @@ nav{position:sticky;top:56px;z-index:4;background:var(--bg);margin:0 -14px;paddi
       <button role="tab" data-tab="rel" aria-selected="false">Relatórios</button>
       <button role="tab" data-tab="leads" aria-selected="false">Agendamentos</button>
       <button role="tab" data-tab="vendas" aria-selected="false">Clientes e compras</button>
+      <button role="tab" data-tab="oport" aria-selected="false">Oportunidades<span class="badge" id="opBadge" hidden>0</span></button>
       <button role="tab" data-tab="avisos" aria-selected="false">Avisos<span class="badge" id="avisoBadge" hidden>0</span></button>
     </nav>
 
@@ -196,6 +202,11 @@ nav{position:sticky;top:56px;z-index:4;background:var(--bg);margin:0 -14px;paddi
           </form></div>
         <div class="grid" id="vendaKpis"></div>
         <div id="vendas"></div>
+      </section>
+
+      <section id="t-oport" hidden>
+        <p class="note" style="margin:0 0 14px">Clientes e visitantes que merecem o seu contato agora, identificados automaticamente. Toque em <b>WhatsApp</b> para chamar com a mensagem pronta.</p>
+        <div id="oportList"></div>
       </section>
 
       <section id="t-avisos" hidden>
@@ -347,7 +358,7 @@ async function start(){
 /* ---------- abas ---------- */
 $$("nav button").forEach(b=>b.onclick=()=>{
   $$("nav button").forEach(x=>x.setAttribute("aria-selected",x===b));
-  ["resumo","rel","leads","vendas","avisos"].forEach(t=>$("#t-"+t).hidden=t!==b.dataset.tab);
+  ["resumo","rel","leads","vendas","oport","avisos"].forEach(t=>$("#t-"+t).hidden=t!==b.dataset.tab);
 });
 const goTab=t=>$(`nav [data-tab=${t}]`).click();
 
@@ -356,7 +367,7 @@ let LEADS=[], VENDAS=[];
 async function loadAll(){
   try{ [LEADS,VENDAS]=await Promise.all([rest("gilcar_leads?select=*&order=created_at.desc&limit=500"),rest("gilcar_vendas?select=*&order=data_compra.desc&limit=1000")]); }
   catch(e){ alert("Não foi possível carregar: "+e.message); return; }
-  renderLeads(); renderVendas(); renderAvisos(); loadStats(); loadHoje(); loadRel(); notifyDue();
+  renderLeads(); renderVendas(); renderAvisos(); renderOport(); loadOport(); loadStats(); loadHoje(); loadRel(); notifyDue();
 }
 function range(){
   const p=$("#period").value, now=new Date(), t=todayD(), end=new Date(t); end.setDate(end.getDate()+1);
@@ -539,6 +550,46 @@ $("#relTipo").onchange=$("#relMes").onchange=loadRel;
 $("#relCsv").onclick=()=>{ if(!REL.length) return; const cols=window._relCols, esc=x=>'"'+String(x).replace(/"/g,'""')+'"';
   const rows=[["Período",...cols.map(c=>c[1])].map(esc).join(";")]; REL.forEach(r=>rows.push([r.dia,...cols.map(([k])=>k==="conv"?pc(r.mensagens,r.visitantes):String(r[k]).replace(".",","))].map(esc).join(";")));
   const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob(["\ufeff"+rows.join("\n")],{type:"text/csv;charset=utf-8"})); a.download="relatorio-gilcar-"+window._relTipo+".csv"; a.click(); };
+/* ---------- oportunidades comerciais ---------- */
+let OPR={retorno:[],interesse:[]};
+async function loadOport(){ try{ OPR=await rpc("gilcar_oportunidades",{p_days:30}); }catch(e){ OPR={retorno:[],interesse:[]}; } renderOport(); }
+const digits=x=>(x||"").replace(/\D/g,"");
+function waBtn(tel,txt){ const a=el("a","btn small ghost","WhatsApp"); a.href=waLink(tel,txt); a.target="_blank"; a.rel="noopener"; a.style.cssText="text-decoration:none;display:inline-flex;align-items:center"; return a; }
+function stBtn(l,st,label){ const b=el("button","btn small ghost",label); b.onclick=async()=>{ try{ await patch("gilcar_leads",l.id,{status:st}); l.status=st; renderOport(); renderLeads(); }catch(e){ alert(e.message); } }; return b; }
+function renderOport(){
+  const t=todayD(), box=$("#oportList"), secs=[]; let total=0;
+  const fresh=(v,k)=>!v[k];
+  // 1 ano
+  const um=[]; VENDAS.forEach(v=>{ const a=parseD(v.data_compra); a.setFullYear(a.getFullYear()+1); const n=days(a,t); if(n<=60&&n>=-15&&fresh(v,"aviso_1ano_ok")) um.push({v,n,a}); }); um.sort((x,y)=>x.n-y.n);
+  secs.push({t:"Perto de completar 1 ano de compra",d:"Janela de 60 dias. Ótimo momento para oferecer revisão, troca ou indicação.",n:um.length,count:true,items:um.map(x=>({thumb:carById(x.v.car_id)||carByText(x.v.carro),tt:x.v.cliente,sub:`${x.v.carro} · faz 1 ano em ${fmtD(isoD(x.a))} (${quando(x.n)})`,btn:[x.v.telefone&&waBtn(x.v.telefone,`Olá, ${x.v.cliente}! Aqui é da Gilcar. Seu ${x.v.carro} está perto de completar 1 ano com você. Como está tudo? Podemos conversar sobre revisão ou novas opções?`)]}))});
+  // financiamento
+  const fn=[]; VENDAS.forEach(v=>{ if(v.financiado&&v.data_fim_financiamento&&fresh(v,"aviso_fin_ok")){ const f=parseD(v.data_fim_financiamento), n=days(f,t); if(n<=60&&n>=-15) fn.push({v,n,f}); } }); fn.sort((x,y)=>x.n-y.n);
+  secs.push({t:"Perto de quitar o financiamento",d:"Quem está terminando de pagar costuma estar aberto a trocar de carro.",n:fn.length,count:true,items:fn.map(x=>({thumb:carById(x.v.car_id)||carByText(x.v.carro),tt:x.v.cliente,sub:`${x.v.carro} · termina em ${fmtD(isoD(x.f))} (${quando(x.n)})`,btn:[x.v.telefone&&waBtn(x.v.telefone,`Olá, ${x.v.cliente}! Aqui é da Gilcar. Vimos que o financiamento do seu ${x.v.carro} está chegando ao fim. Parabéns! Quer conhecer as opções para o próximo carro?`)]}))});
+  // interesse
+  const futuros=LEADS.filter(l=>["novo","respondeu"].includes(l.status)&&l.data_visita&&parseD(l.data_visita)>=t).sort((a,b)=>a.data_visita.localeCompare(b.data_visita));
+  const it=futuros.map(l=>({thumb:carById(l.car_id)||carByText(l.carro),tt:l.nome,sub:`${cleanCar(l.carro)||"Carro não informado"} · visita ${fmtD(l.data_visita)} às ${l.horario}${l.premium?" · ★ Premium":""}`,btn:[waBtn(l.telefone,`Olá, ${l.nome}! Aqui é da Gilcar. Confirmando a sua visita para ${fmtD(l.data_visita)} às ${l.horario}. Estamos te esperando!`)]}));
+  const anon=(OPR.interesse||[]).filter(c=>c.sem_agendar>0).map(c=>{ const car=carById(c.car_id); return {thumb:car,tt:car?car.nome+" "+car.ano:"Carro (cód. "+c.car_id+")",sub:`${c.sem_agendar} pessoa(s) escolheram este carro nos últimos 30 dias e não agendaram`,btn:[]}; });
+  secs.push({t:"Interessados em um veículo",d:"Quem agendou visita (contato direto) e quais carros estão chamando atenção de quem ainda não agendou.",n:it.length,count:true,items:it,extraTitle:anon.length?"Carros com interesse sem agendamento (visitantes não identificados)":"",extra:anon});
+  // faltou / pendente
+  const faltas=LEADS.filter(l=>l.status==="faltou"||(["novo","respondeu"].includes(l.status)&&l.data_visita&&parseD(l.data_visita)<t)).sort((a,b)=>b.data_visita.localeCompare(a.data_visita));
+  secs.push({t:"Agendaram e não compareceram",d:"“Faltou” = você marcou. “Sem baixa” = a data já passou e a situação ainda não foi atualizada.",n:faltas.length,count:true,items:faltas.map(l=>({thumb:carById(l.car_id)||carByText(l.carro),tt:l.nome,sub:`${cleanCar(l.carro)||"—"} · visita era ${fmtD(l.data_visita)} às ${l.horario} · ${l.status==="faltou"?"Faltou":"Sem baixa"}`,btn:[waBtn(l.telefone,`Olá, ${l.nome}! Aqui é da Gilcar. Sentimos a sua falta na visita que você agendou. Quer remarcar um novo horário? O ${cleanCar(l.carro)||"carro"} ainda pode estar disponível.`),...(l.status!=="faltou"?[stBtn(l,"compareceu","Compareceu"),stBtn(l,"faltou","Faltou")]:[stBtn(l,"respondeu","Reagendou")])]}))});
+  // visitou e nao comprou
+  const compr=new Set(VENDAS.map(v=>digits(v.telefone).slice(-8)).filter(Boolean));
+  const vis=LEADS.filter(l=>l.status==="compareceu"&&!compr.has(digits(l.telefone).slice(-8)));
+  secs.push({t:"Visitaram a loja e não compraram",d:"Clientes marcados como “Compareceu” que ainda não estão em Clientes e compras.",n:vis.length,count:true,items:vis.map(l=>({thumb:carById(l.car_id)||carByText(l.carro),tt:l.nome,sub:`${cleanCar(l.carro)||"—"} · visitou em ${fmtD(l.data_visita)}`,btn:[waBtn(l.telefone,`Olá, ${l.nome}! Aqui é da Gilcar. Foi um prazer receber você. Ficou alguma dúvida sobre o ${cleanCar(l.carro)||"carro"}? Posso te ajudar com uma proposta.`),stBtn(l,"comprou","Comprou")]}))});
+  // voltaram
+  const rt=(OPR.retorno||[]).map(r=>{ const car=carById(r.car_id); return {thumb:car,tt:r.nome||"Visitante não identificado",sub:`${r.dias} dias diferentes de acesso · último em ${new Date(r.ultimo).toLocaleDateString("pt-BR")}${car?" · olhou "+car.nome+" "+car.ano:""}`,btn:[r.telefone&&waBtn(r.telefone,`Olá, ${r.nome}! Aqui é da Gilcar. Vi que você voltou a olhar os nossos carros${car?", em especial o "+car.nome+" "+car.ano:""}. Posso te ajudar com alguma informação?`)]}; });
+  secs.push({t:"Voltaram a acessar o site",d:"Visitantes que entraram em 2 ou mais dias diferentes nos últimos 30 dias. Só aparece nome e telefone de quem já confirmou um agendamento.",n:rt.length,count:false,items:rt});
+  total=secs.filter(x=>x.count).reduce((a,x)=>a+x.n,0);
+  const b=$("#opBadge"); b.hidden=!total; b.textContent=total;
+  box.replaceChildren(...secs.map(sc=>{
+    const c=el("div","card op"), h=el("header"); h.append(el("h2","",sc.t),el("span","cnt"+(sc.n?" on":""),sc.n)); c.append(h,el("div","sub2",sc.d));
+    const mkItem=i=>{ const o=el("div","oi"); o.append(thumb(i.thumb,"sm")); const tx=el("div","tx"); tx.append(el("b","",i.tt),el("small","",i.sub)); o.append(tx); const bt=el("div","bt"); (i.btn||[]).filter(Boolean).forEach(x=>bt.append(x)); o.append(bt); return o; };
+    if(sc.items.length) sc.items.slice(0,15).forEach(i=>c.append(mkItem(i))); else if(!(sc.extra&&sc.extra.length)) c.append(el("p","empty","Nenhum no momento."));
+    if(sc.items.length>15) c.append(el("p","note","Mostrando 15 de "+sc.items.length+"."));
+    if(sc.extra&&sc.extra.length){ c.append(el("h3","","")); const x=el("div","sec",sc.extraTitle); x.style.margin="14px 0 0"; c.append(x); sc.extra.forEach(i=>c.append(mkItem(i))); }
+    return c; }));
+}
 /* ---------- notificação do navegador (só com o painel aberto) ---------- */
 $("#notifBtn").onclick=async()=>{ if(!("Notification" in window)){ alert("Este navegador não permite notificações."); return; } const p=await Notification.requestPermission(); if(p==="granted"){ $("#notifBtn").textContent="🔔 Notificação ativada"; notifyDue(true); } };
 function notifyDue(force){ try{ if(!("Notification" in window)||Notification.permission!=="granted") return; const n=alertList().filter(x=>!x.ok&&x.dias<=0).length; if(!n) return; const k="gilcar-notif-"+isoD(todayD()); if(!force&&localStorage.getItem(k)) return; localStorage.setItem(k,"1"); new Notification("Painel Gilcar",{body:n+" aviso(s) de pós-venda para hoje ou atrasado(s)."}); }catch(e){} }
