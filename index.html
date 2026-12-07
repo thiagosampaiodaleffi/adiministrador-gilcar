@@ -53,7 +53,7 @@ main{padding-top:6px}
 .days i{flex:1;min-width:3px;background:var(--red);border-radius:3px 3px 0 0;opacity:.85}
 .note{color:var(--mut);font-size:13px;line-height:1.4;margin-top:10px}
 .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:14px}
-.toolbar>*{flex:1;min-width:150px}.toolbar label{margin:0}
+.toolbar>*{flex:1;min-width:150px}#t-resumo .toolbar>*{max-width:260px}.toolbar label{margin:0}
 .item{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
 .item .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
 .item strong{font-size:17px}.item .meta{color:var(--mut);font-size:14px;margin-top:2px}
@@ -67,9 +67,22 @@ a.wa{color:#6be3a2;text-decoration:none;font-weight:600}
 .empty{color:var(--mut);text-align:center;padding:28px 10px}
 .form2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
 .form2 .full{grid-column:1/-1}.chk{display:flex;align-items:center;gap:10px;color:var(--txt);margin:6px 0 12px}.chk input{width:22px;min-height:22px;margin:0}
-@media(max-width:720px){header.top h1 span{display:none}.logo{height:28px}.two,.form2{grid-template-columns:1fr}.bar{grid-template-columns:110px 1fr 44px}}
+@media(max-width:720px){.cols{grid-template-columns:1fr}.rank{grid-template-columns:22px 72px 1fr}.line3{grid-template-columns:1fr}header.top h1 span{display:none}.logo{height:28px}.two,.form2{grid-template-columns:1fr}.bar{grid-template-columns:110px 1fr 44px}}
 
 body{background:radial-gradient(1200px 500px at 50% -200px,#2a0b0e 0,var(--bg) 70%) no-repeat,var(--bg)}
+.thumb{width:84px;height:60px;flex:none;border-radius:10px;overflow:hidden;background:#101015;border:1px solid var(--line);display:grid;place-items:center;font-size:22px}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}.thumb.sm{width:64px;height:46px}.thumb.lg{width:110px;height:78px}
+.rank{display:grid;grid-template-columns:28px 84px 1fr;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.rank:last-child{border:0}
+.rank .pos{font-weight:800;font-size:18px;color:var(--mut);text-align:center}.rank:first-child .pos{color:var(--gold)}
+.rank b{display:block;font-size:15px}.rank small{color:var(--mut);font-size:12px}
+.rank .meter{height:8px;border-radius:4px;background:#101015;margin-top:6px;overflow:hidden}.rank .meter i{display:block;height:100%;background:linear-gradient(90deg,#9d0410,var(--red))}
+.line3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.stp{background:#101015;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12px;color:var(--mut)}.stp b{display:block;color:var(--txt);font-size:14px;margin-top:2px}
+.stp.soon{border-color:var(--warn)}.stp.now{border-color:var(--red);background:rgba(227,6,19,.12)}.stp.past{opacity:.6}
+.cols{display:grid;grid-template-columns:1.3fr 1fr;gap:12px;margin-bottom:18px}
+.up{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.up:last-child{border:0}.up>div:not(.thumb){flex:1;min-width:0}.up b{font-size:14px;display:block}.up small{color:var(--mut)}
+.chipd{font-size:12px;font-weight:800;padding:3px 10px;border-radius:20px;background:#202027;white-space:nowrap}.chipd.red{background:var(--red)}.chipd.amber{background:var(--warn);color:#1a1000}
+.preview{display:flex;gap:12px;align-items:center;margin:-4px 0 12px}
 .logo{height:30px;width:auto;display:block;opacity:.9}.logo.big{height:56px;margin:0 auto 10px}
 header.top h1{display:flex;align-items:center;gap:12px;font-size:15px;font-weight:600;color:var(--mut)}
 header.top .wrap{min-height:56px}
@@ -77,7 +90,7 @@ header.top .wrap{min-height:56px}
 h2{font-size:17px;display:flex;align-items:center;gap:8px}h2::before{content:"";width:4px;height:18px;border-radius:2px;background:var(--red)}
 .sec{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin:20px 0 10px;font-weight:700}
 .hello{font-size:22px;font-weight:700;margin:14px 0 2px}.hsub{color:var(--mut);font-size:14px;margin-bottom:6px}
-.kpi.big strong{font-size:38px}.kpi small{font-size:13px}
+.kpi.big strong{font-size:clamp(26px,3.2vw,38px);white-space:nowrap}.kpi small{font-size:13px}
 .kpi .hint{display:block;color:var(--mut);font-size:12px;margin-top:6px;line-height:1.3}
 .grid.g4{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
 nav{position:sticky;top:56px;z-index:4;background:var(--bg);margin:0 -14px;padding:10px 14px;border-bottom:1px solid var(--line)}
@@ -126,7 +139,7 @@ nav{position:sticky;top:56px;z-index:4;background:var(--bg);margin:0 -14px;paddi
     <nav role="tablist" aria-label="Seções">
       <button role="tab" data-tab="resumo" aria-selected="true">Resumo</button>
       <button role="tab" data-tab="leads" aria-selected="false">Agendamentos</button>
-      <button role="tab" data-tab="vendas" aria-selected="false">Vendas</button>
+      <button role="tab" data-tab="vendas" aria-selected="false">Clientes e compras</button>
       <button role="tab" data-tab="avisos" aria-selected="false">Avisos<span class="badge" id="avisoBadge" hidden>0</span></button>
     </nav>
 
@@ -139,8 +152,9 @@ nav{position:sticky;top:56px;z-index:4;background:var(--bg);margin:0 -14px;paddi
         <div id="kpis" class="grid"></div>
         <div class="two"><div class="card"><h2>Funil de agendamento</h2><div id="funil"></div><p class="note">* O site sabe que o cliente confirmou e abriu o WhatsApp com a mensagem pronta, mas não sabe se ele apertou “enviar”. Em Agendamentos, marque quem respondeu.</p></div>
           <div class="card"><h2>Interesse no site</h2><div id="engaj"></div></div></div>
-        <div class="two"><div class="card"><h2>Carros mais escolhidos</h2><div id="carros"></div></div>
-          <div class="card"><h2>Visitantes por dia</h2><div class="days" id="dias" role="img" aria-label="Gráfico de visitantes por dia"></div><p class="note" id="diasNote"></p></div></div>
+        <div class="cols"><div class="card"><h2>Carros mais escolhidos</h2><div id="carros"></div></div>
+          <div class="card"><h2>Próximos avisos</h2><div id="proximos"></div></div></div>
+        <div class="two"><div class="card"><h2>Visitantes por dia</h2><div class="days" id="dias" role="img" aria-label="Gráfico de visitantes por dia"></div><p class="note" id="diasNote"></p></div><div class="card"><h2>Resumo de clientes</h2><div id="cliRes"></div></div></div>
       </section>
 
       <section id="t-leads" hidden>
@@ -150,19 +164,20 @@ nav{position:sticky;top:56px;z-index:4;background:var(--bg);margin:0 -14px;paddi
       </section>
 
       <section id="t-vendas" hidden>
-        <div class="card" style="margin-bottom:16px"><h2 id="formTitle">Registrar venda</h2>
+        <div class="card" style="margin-bottom:16px"><h2 id="formTitle">Adicionar cliente que comprou</h2><p class="note" style="margin:-4px 0 14px">Cadastre quem comprou e o carro. O painel avisa quando o cliente completar 1 ano de compra e quando acabar o financiamento.</p>
           <form id="vendaForm" class="form2" novalidate>
             <label>Cliente<input id="v-cliente" maxlength="80"></label>
             <label>Telefone / WhatsApp<input id="v-tel" inputmode="tel" maxlength="20" placeholder="(11) 90000-0000"></label>
-            <label class="full">Carro vendido<input id="v-carro" maxlength="200" placeholder="Ex.: Toyota Corolla 2022/2023"></label>
+            <label class="full">Carro que o cliente comprou<input id="v-carro" list="carList" maxlength="200" placeholder="Digite para buscar no estoque ou escreva o carro" autocomplete="off"></label>
+            <datalist id="carList"></datalist><div class="preview full" id="v-prev" hidden></div>
             <label>Data da compra<input id="v-data" type="date"></label>
             <label>Valor da venda (R$)<input id="v-valor" inputmode="decimal" placeholder="85.000,00"></label>
             <label class="chk full"><input id="v-fin" type="checkbox"> Cliente financiou</label>
-            <label class="full" id="v-fimw" hidden>Data em que termina o financiamento<input id="v-fim" type="date"></label>
+            <label class="full" id="v-fimw" hidden>Data em que termina o financiamento (você será avisado)<input id="v-fim" type="date"></label>
             <label>Quero ser avisado em (data)<input id="v-lem" type="date"></label>
             <label>Motivo do aviso (opcional)<input id="v-lemn" maxlength="200" placeholder="Ex.: oferecer revisão ou troca"></label>
             <label class="full">Observações (opcional)<textarea id="v-notas" maxlength="1000"></textarea></label>
-            <div class="full"><button class="btn">Salvar venda</button> <span class="err" id="vMsg" role="alert"></span></div>
+            <div class="full"><button class="btn">Salvar cliente</button> <span class="err" id="vMsg" role="alert"></span></div>
           </form></div>
         <div class="grid" id="vendaKpis"></div>
         <div id="vendas"></div>
@@ -170,6 +185,7 @@ nav{position:sticky;top:56px;z-index:4;background:var(--bg);margin:0 -14px;paddi
 
       <section id="t-avisos" hidden>
         <p class="note" style="margin-bottom:12px">Aparecem aqui os <b>lembretes com a data que você escolheu</b>, o <b>1 ano de compra</b> e o <b>fim do financiamento</b> de cada cliente. Marque como feito depois de entrar em contato.</p>
+        <div class="toolbar"><button class="btn ghost small" id="notifBtn" style="flex:none">🔔 Ativar notificação neste aparelho</button></div>
         <div id="avisos"></div>
       </section>
     </main>
@@ -180,6 +196,66 @@ nav{position:sticky;top:56px;z-index:4;background:var(--bg);margin:0 -14px;paddi
 /* ============ CONFIGURAÇÃO ============ */
 const SB = { url:"https://fhmbkwclvtabcsdwcpvt.supabase.co", key:"sb_publishable_VHx_9Gl4I2kFtTRXe-UA7A_208yijHK" };
 const WA_LOJA = "551143676767";
+const CATALOG_TXT = `BMW|118i|1.5 12V GASOLINA SPORT GP STEPTRONIC|2022/2023|5827228|12_111746
+BMW|X1|2.0 16V TURBO GASOLINA SDRIVE20I M SPORT STEPTRONIC|2024/2025|5660068|1_114915
+BMW|X1|2.0 16V TURBO GASOLINA SDRIVE20I M SPORT STEPTRONIC|2024/2024|5613764|7_112825
+BMW|X4|2.0 16V GASOLINA XDRIVE30I M SPORT STEPTRONIC|2024/2024|5853776|14_111851
+CHERY|ARRIZO 6|1.5 VVT TURBO iFLEX GSX CVT|2020/2021|5853328|10_053748
+CHERY|TIGGO 5X PRO|1.5 TCI FLEX HYBRID CVT|2022/2023|5714582|16_042231
+CHERY|TIGGO 8|1.6 TGDI GASOLINA TXS MAX DRIVE DCT|2023/2024|5613816|9_030425
+CHEVROLET|EQUINOX|1.5 16V TURBO GASOLINA PREMIER AWD AUTOMÁTICO|2022/2022|5613750|13_112453
+CHEVROLET|ONIX|1.0 TURBO FLEX LT MANUAL|2023/2024|5756020|11_035427
+CHEVROLET|ONIX|1.0 TURBO FLEX PLUS LT AUTOMÁTICO|2022/2023|5736145|3_030755
+CHEVROLET|ONIX|1.0 TURBO FLEX PLUS LTZ AUTOMÁTICO|2023/2024|5613778|12_100325
+CHEVROLET|ONIX|1.0 TURBO FLEX PLUS LTZ MANUAL|2022/2023|5613752|2_111848
+CHEVROLET|TRACKER|1.2 TURBO FLEX PREMIER AUTOMÁTICO|2025/2025|5851701|15_034358
+CHEVROLET|TRACKER|1.2 TURBO FLEX PREMIER AUTOMÁTICO|2025/2025|5771376|12_052137
+CHEVROLET|TRACKER|1.2 TURBO FLEX PREMIER AUTOMÁTICO|2020/2021|5713828|18_111514
+CITROEN|C3|1.0 FIREFLY FLEX LIVE PACK MANUAL|2023/2024|5661924|11_103031
+FIAT|ARGO|1.0 FIREFLY FLEX DRIVE MANUAL|2020/2021|5870311|1_010427
+FIAT|ARGO|1.3 FIREFLY FLEX TREKKING MANUAL|2025/2026|5613731|12_103342
+FIAT|FASTBACK|1.0 TURBO 200 FLEX IMPETUS CVT|2023/2023|5707267|16_034302
+FIAT|STRADA|1.3 FIREFLY FLEX ENDURANCE CS PLUS MANUAL|2023/2024|5763224|9_120228
+FIAT|TORO|1.3 TURBO 270 FLEX VOLCANO AT6|2023/2023|5664167|12_032808
+GWM|HAVAL H6|1.5 HEV PREMIUM E-TRACTION|2025/2025|5654423|13_034644
+HONDA|CIVIC|2.0 16V FLEXONE EXL 4P CVT|2018/2018|5850128|13_020619
+HONDA|FIT|1.5 EXL 16V FLEX 4P AUTOMÁTICO|2021/2021|5814864|1_070837
+HONDA|HR-V|1.8 16V FLEX EX 4P AUTOMÁTICO|2019/2019|5743772|9_101140
+HYUNDAI|CRETA|1.6 16V FLEX ATTITUDE AUTOMÁTICO|2018/2019|5781667|12_010532
+HYUNDAI|CRETA|1.0 TGDI FLEX N LINE AUTOMÁTICO|2022/2023|5683600|16_045217
+HYUNDAI|HB20|1.6 PREMIUM 16V FLEX 4P AUTOMÁTICO|2013/2014|5870343|1_011042
+HYUNDAI|HB20|1.0 12V FLEX EVOLUTION MANUAL|2022/2022|5844696|11_094003
+HYUNDAI|HB20S|1.0 12V FLEX LIMITED PLUS MANUAL|2023/2024|5613810|1_092034
+HYUNDAI|IX35|2.0 MPFI GL 16V FLEX 4P AUTOMÁTICO|2021/2022|5613813|15_022805
+JAECOO|7|1.5 TGDI PHEV PRESTIGE DHT|2025/2026|5687541|15_034537
+JEEP|COMPASS|1.3 T270 TURBO FLEX LONGITUDE AT6|2023/2023|5831047|10_095955
+JEEP|RENEGADE|1.8 16V FLEX LIMITED 4P AUTOMÁTICO|2018/2019|5870415|1_012509
+JEEP|RENEGADE|1.8 16V FLEX SPORT 4P AUTOMÁTICO|2018/2018|5846509|11_114229
+JEEP|RENEGADE|1.8 16V FLEX 4P AUTOMÁTICO|2017/2018|5844680|13_095330
+JEEP|RENEGADE|1.3 T270 TURBO FLEX LONGITUDE AT6|2023/2024|5797506|12_022459
+JEEP|RENEGADE|1.8 16V FLEX 4P AUTOMÁTICO|2020/2020|5736530|12_113640
+NISSAN|KICKS|1.6 16V FLEXSTART SENSE XTRONIC|2023/2023|5850431|1_053439
+NISSAN|KICKS|1.6 16V FLEXSTART ADVANCE XTRONIC|2022/2023|5613817|13_042254
+NISSAN|VERSA|1.6 16V FLEX ADVANCE XTRONIC|2023/2024|5849880|1_044302
+PEUGEOT|208|1.6 16V FLEX GRIFFE AT6|2022/2023|5849368|13_104020
+PORSCHE|CAYENNE|3.0 V6 E-HYBRID COUPÉ PLATINUM EDITION AWD TIPTRONIC S|2023/2023|5632672|1_023537
+TOYOTA|COROLLA|1.8 VVT-I HYBRID FLEX ALTIS CVT|2022/2023|5761460|13_100904
+TOYOTA|COROLLA|1.8 GLI UPPER 16V FLEX 4P AUTOMÁTICO|2018/2019|5693122|11_051859
+TOYOTA|COROLLA CROSS|1.8 VVT-I HYBRID FLEX XRX CVT|2022/2023|5613721|13_025438
+VOLKSWAGEN|JETTA|1.4 250 TSI TOTAL FLEX R-LINE TIPTRONIC|2019/2019|5853277|13_024844
+VOLKSWAGEN|NIVUS|1.0 200 TSI TOTAL FLEX HIGHLINE AUTOMÁTICO|2024/2024|5716340|14_094305
+VOLKSWAGEN|NIVUS|1.0 200 TSI TOTAL FLEX COMFORTLINE AUTOMÁTICO|2023/2024|5668591|15_092431
+VOLKSWAGEN|NIVUS|1.0 200 TSI TOTAL FLEX COMFORTLINE AUTOMÁTICO|2022/2022|5638791|11_024530
+VOLKSWAGEN|POLO|1.0 170 TSI SENSE AUTOMÁTICO|2024/2025|5723439|10_125048
+VOLKSWAGEN|POLO|1.0 MPI TOTAL FLEX MANUAL|2018/2019|5643068|13_112452
+VOLKSWAGEN|POLO|1.0 170 TSI HIGHLINE AUTOMÁTICO|2025/2026|5613812|10_112153
+VOLKSWAGEN|T-CROSS|1.4 250 TSI TOTAL FLEX HIGHLINE AUTOMÁTICO|2022/2023|5850245|15_110024
+VOLKSWAGEN|T-CROSS|1.4 250 TSI TOTAL FLEX HIGHLINE AUTOMÁTICO|2019/2020|5759131|9_104435
+VOLKSWAGEN|T-CROSS|1.0 200 TSI TOTAL FLEX SENSE AUTOMÁTICO|2020/2020|5693192|7_034442
+VOLKSWAGEN|UP|1.0 TSI MOVE UP 12V FLEX 4P MANUAL|2016/2017|5680853|12_035422
+VOLKSWAGEN|VIRTUS|1.0 200 TSI COMFORTLINE AUTOMÁTICO|2021/2021|5794824|1_113622
+VOLKSWAGEN|VIRTUS|1.0 200 TSI HIGHLINE AUTOMÁTICO|2023/2024|5788734|12_040959
+VOLKSWAGEN|VIRTUS|1.0 200 TSI HIGHLINE AUTOMÁTICO|2024/2024|5729406|14_042547`;
 /* ======================================= */
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const el=(t,c,x)=>{const e=document.createElement(t); if(c)e.className=c; if(x!=null)e.textContent=x; return e;};
@@ -190,6 +266,13 @@ const fmtD=s=>{const d=parseD(s); return `${pad(d.getDate())}/${pad(d.getMonth()
 const isoD=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const todayD=()=>{const d=new Date(); d.setHours(0,0,0,0); return d;};
 const days=(a,b)=>Math.round((a-b)/864e5);
+
+/* ---------- catálogo de carros (nome e foto) ---------- */
+const CARS=CATALOG_TXT.trim().split("\n").filter(Boolean).map(l=>{ const [marca,modelo,versao,ano,id,arq]=l.trim().split("|"); return {marca,modelo,versao,ano,id,foto:`https://www.autocerto.com/fotos/8454/${id}/${arq}.jpg`,nome:`${marca} ${modelo}`,full:`${marca} ${modelo} ${versao} ${ano}`}; });
+const carById=id=>CARS.find(c=>String(c.id)===String(id));
+const carByText=t=>{ const x=(t||"").toLowerCase().trim(); return x?CARS.find(c=>c.id&&(x.includes("cód. "+c.id)||x.includes("cód "+c.id)||x===c.full.toLowerCase())):null; };
+const cleanCar=t=>(t||"").replace(/\s*\(cód\.?\s*\d+\)\s*$/i,"");
+function thumb(c,cls){ const w=el("div","thumb "+(cls||"")); if(c){ const i=new Image(); i.loading="lazy"; i.alt=c.nome; i.src=c.foto; i.onerror=()=>{ i.remove(); w.textContent="🚗"; }; w.append(i);} else w.textContent="🚗"; return w; }
 
 /* ---------- sessão e API ---------- */
 let session=null;
@@ -258,7 +341,7 @@ let LEADS=[], VENDAS=[];
 async function loadAll(){
   try{ [LEADS,VENDAS]=await Promise.all([rest("gilcar_leads?select=*&order=created_at.desc&limit=500"),rest("gilcar_vendas?select=*&order=data_compra.desc&limit=1000")]); }
   catch(e){ alert("Não foi possível carregar: "+e.message); return; }
-  renderLeads(); renderVendas(); renderAvisos(); loadStats();
+  renderLeads(); renderVendas(); renderAvisos(); loadStats(); notifyDue();
 }
 function range(){
   const p=$("#period").value, now=new Date(), t=todayD(), end=new Date(t); end.setDate(end.getDate()+1);
@@ -287,7 +370,9 @@ async function loadStats(){
   const g=[["Ver detalhes do carro",ev(s,"details_click","total")],["Horário Premium escolhido",ev(s,"premium_select","unicos")],["Instagram",ev(s,"instagram_click","total")],["Rota (Waze/Maps)",ev(s,"route_click","total")],["Ligar",ev(s,"phone_click","total")],["WhatsApp (botões)",ev(s,"whatsapp_float","total")+ev(s,"whatsapp_contact","total")],["Adicionou à agenda",ev(s,"ics_click","total")]];
   const mg=Math.max(1,...g.map(x=>x[1])); $("#engaj").replaceChildren(...g.map(([l,v])=>bar(l,v,mg)));
   const cs=s.carros||[]; const mc=Math.max(1,...cs.map(c=>c.n));
-  $("#carros").replaceChildren(...(cs.length?cs.map(c=>bar(c.carro?c.carro.replace(/\s*\(cód.*$/,""):"Cód. "+c.car_id,c.n,mc)):[el("p","empty","Ainda sem dados.")]));
+  $("#carros").replaceChildren(...(cs.length?cs.map((c,i)=>{ const car=carById(c.car_id)||carByText(c.carro); const r=el("div","rank"); r.append(el("div","pos",i+1),thumb(car));
+    const d=el("div"); d.append(el("b","",car?car.nome+" "+car.ano:(cleanCar(c.carro)||"Carro fora de estoque")),el("small","",car?car.versao:"Já não está no catálogo"));
+    const m=el("div","meter"); const f=el("i"); f.style.width=Math.max(4,c.n/mc*100)+"%"; m.append(f); const cnt=el("small","",c.n+" escolha(s)"); cnt.style.display="block"; cnt.style.marginTop="4px"; d.append(m,cnt); r.append(d); return r; }):[el("p","empty","Ainda sem dados. Quando clientes escolherem carros no voucher, eles aparecem aqui com foto.")]));
   const ds=s.dias||[], md=Math.max(1,...ds.map(d=>d.visitantes));
   $("#dias").replaceChildren(...ds.map(d=>{ const i=el("i"); i.style.height=Math.max(4,d.visitantes/md*100)+"%"; i.title=`${fmtD(d.dia)}: ${d.visitantes} visitante(s)`; return i; }));
   $("#diasNote").textContent=ds.length?`Pico: ${md} visitante(s) em um dia. Passe o mouse (ou toque) nas barras.`:"Ainda sem visitas no período.";
@@ -316,39 +401,46 @@ function leadCard(l){
   sel.onchange=async()=>{ try{ await patch("gilcar_leads",l.id,{status:sel.value}); l.status=sel.value; }catch(e){ alert(e.message); sel.value=l.status; } };
   const notas=el("input"); notas.placeholder="Anotação"; notas.value=l.notas||""; notas.style.cssText="flex:1;min-width:140px;min-height:38px;font-size:14px"; notas.maxLength=1000;
   notas.onchange=async()=>{ try{ await patch("gilcar_leads",l.id,{notas:notas.value}); l.notas=notas.value; }catch(e){ alert(e.message); } };
-  const vend=el("button","btn small ghost","Registrar venda"); vend.onclick=()=>{ resetForm(); $("#v-cliente").value=l.nome; $("#v-tel").value=l.telefone; $("#v-carro").value=(l.carro||"").replace(/\s*\(cód.*$/,""); goTab("vendas"); $("#v-data").focus(); };
+  const vend=el("button","btn small ghost","Registrar venda"); vend.onclick=()=>{ resetForm(); $("#v-cliente").value=l.nome; $("#v-tel").value=l.telefone; $("#v-carro").value=l.carro||""; $("#v-carro").oninput(); goTab("vendas"); $("#v-data").focus(); };
   const rm=el("button","btn small ghost","Excluir"); rm.onclick=async()=>{ if(!confirm("Excluir este agendamento e os dados do cliente?")) return; try{ await del("gilcar_leads",l.id); LEADS=LEADS.filter(x=>x.id!==l.id); renderLeads(); }catch(e){ alert(e.message); } };
   acts.append(sel,notas,vend,rm); c.append(acts); return c;
 }
 
 /* ---------- vendas ---------- */
+$("#carList").replaceChildren(...CARS.map(c=>{ const o=document.createElement("option"); o.value=c.full+" (cód. "+c.id+")"; return o; }));
+$("#v-carro").oninput=()=>{ const c=carByText($("#v-carro").value), p=$("#v-prev"); p.hidden=!c; if(c){ const d=el("div"); d.append(el("b","",c.nome+" "+c.ano),el("div","note",c.versao)); p.replaceChildren(thumb(c,"lg"),d); } };
 $("#v-fin").onchange=()=>{ $("#v-fimw").hidden=!$("#v-fin").checked; };
-function resetForm(){ $("#vendaForm").reset(); $("#v-fimw").hidden=true; $("#vMsg").textContent=""; }
+function resetForm(){ $("#vendaForm").reset(); $("#v-fimw").hidden=true; $("#v-prev").hidden=true; $("#vMsg").textContent=""; }
 const num=s=>{ const t=String(s).trim().replace(/[R$\s]/g,""); return Number(t.includes(",")?t.replace(/\./g,"").replace(",","."):t); };
 $("#vendaForm").onsubmit=async e=>{
   e.preventDefault(); const m=$("#vMsg"); m.className="err"; m.textContent="";
-  const b={cliente:$("#v-cliente").value.trim(),telefone:$("#v-tel").value.trim()||null,carro:$("#v-carro").value.trim(),data_compra:$("#v-data").value,valor:num($("#v-valor").value),financiado:$("#v-fin").checked,data_fim_financiamento:$("#v-fin").checked?($("#v-fim").value||null):null,notas:$("#v-notas").value.trim()||null,lembrete_data:$("#v-lem").value||null,lembrete_nota:$("#v-lemn").value.trim()||null};
+  const b={cliente:$("#v-cliente").value.trim(),telefone:$("#v-tel").value.trim()||null,carro:cleanCar($("#v-carro").value.trim()),car_id:(carByText($("#v-carro").value)||{}).id||null,data_compra:$("#v-data").value,valor:num($("#v-valor").value),financiado:$("#v-fin").checked,data_fim_financiamento:$("#v-fin").checked?($("#v-fim").value||null):null,notas:$("#v-notas").value.trim()||null,lembrete_data:$("#v-lem").value||null,lembrete_nota:$("#v-lemn").value.trim()||null};
   if(b.cliente.length<2||!b.carro||!b.data_compra||!(b.valor>=0)||$("#v-valor").value.trim()===""){ m.textContent="Preencha cliente, carro, data da compra e valor."; return; }
   if(b.financiado&&!b.data_fim_financiamento){ m.textContent="Informe quando termina o financiamento."; return; }
-  try{ await rest("gilcar_vendas",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify(b)}); resetForm(); m.className="err ok"; m.textContent="Venda salva."; await loadAll(); }
+  try{ await rest("gilcar_vendas",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify(b)}); resetForm(); m.className="err ok"; m.textContent="Cliente salvo."; await loadAll(); }
   catch(x){ m.textContent=x.message; }
 };
 function renderVendas(){
   const t=todayD(), mes=VENDAS.filter(v=>{const d=parseD(v.data_compra); return d.getMonth()===t.getMonth()&&d.getFullYear()===t.getFullYear();});
   const fat=mes.reduce((s,v)=>s+Number(v.valor),0), tot=VENDAS.reduce((s,v)=>s+Number(v.valor),0);
-  const k=[["Faturamento neste mês",brl(fat),"gold"],["Vendas neste mês",mes.length,""],["Faturamento total registrado",brl(tot),""],["Clientes com financiamento ativo",VENDAS.filter(v=>v.financiado&&v.data_fim_financiamento&&parseD(v.data_fim_financiamento)>=t).length,""]];
+  const k=[["Faturamento neste mês",brl(fat),"gold"],["Compras neste mês",mes.length,""],["Faturamento total registrado",brl(tot),""],["Clientes com financiamento ativo",VENDAS.filter(v=>v.financiado&&v.data_fim_financiamento&&parseD(v.data_fim_financiamento)>=t).length,""]];
   $("#vendaKpis").replaceChildren(...k.map(([l,v,c])=>{ const d=el("div","kpi "+c); d.append(el("small","",l),el("strong","",v)); return d; }));
   $("#vendas").replaceChildren(...(VENDAS.length?VENDAS.map(v=>{
-    const c=el("div","item"), r=el("div","row"), l=el("div"); l.append(el("strong","",v.cliente));
-    l.append(el("div","meta",`${v.carro} · comprou em ${fmtD(v.data_compra)}`));
-    l.append(el("div","meta",v.financiado?`Financiado · termina em ${fmtD(v.data_fim_financiamento)}`:"À vista / sem financiamento"));
-    r.append(l,el("strong","",brl(v.valor))); c.append(r);
+    const c=el("div","item"), r=el("div","row"), left=el("div"); left.style.cssText="display:flex;gap:12px;align-items:center;min-width:0";
+    const car=carById(v.car_id)||carByText(v.carro); left.append(thumb(car,"sm"));
+    const l=el("div"); l.append(el("strong","",v.cliente),el("div","meta",v.carro),el("div","meta",(v.telefone?v.telefone+" · ":"")+"comprou em "+fmtD(v.data_compra)));
+    left.append(l); r.append(left,el("strong","",brl(v.valor))); c.append(r);
+    const t0=todayD(), a1=parseD(v.data_compra); a1.setFullYear(a1.getFullYear()+1);
+    const st=(d,tt)=>{ const n=days(d,t0); const x=el("div","stp "+(n<0?"past":n===0?"now":n<=30?"soon":"")); x.append(document.createTextNode(tt),el("b","",fmtD(isoD(d))+" · "+(n===0?"hoje":n>0?"em "+n+" d":"há "+(-n)+" d"))); return x; };
+    const tl=el("div","line3"); const s0=el("div","stp"); s0.append(document.createTextNode("Compra"),el("b","",fmtD(v.data_compra))); tl.append(s0,st(a1,"1 ano de compra"));
+    if(v.financiado&&v.data_fim_financiamento) tl.append(st(parseD(v.data_fim_financiamento),"Fim do financiamento")); else { const x=el("div","stp"); x.append(document.createTextNode("Financiamento"),el("b","","Sem financiamento")); tl.append(x); }
+    c.append(tl);
     const inl=el("div","inl"); const lw=el("label","","Lembrete (data em que quero ser avisado)"); const li=el("input"); li.type="date"; li.value=v.lembrete_data||""; lw.append(li);
     const nw=el("label","","Motivo"); const ni=el("input"); ni.maxLength=200; ni.value=v.lembrete_nota||""; ni.placeholder="Ex.: oferecer revisão"; nw.append(ni);
     const sv=el("button","btn small","Salvar aviso"); sv.onclick=async()=>{ try{ await patch("gilcar_vendas",v.id,{lembrete_data:li.value||null,lembrete_nota:ni.value.trim()||null,lembrete_ok:false}); await loadAll(); }catch(e){ alert(e.message); } };
     inl.append(lw,nw,sv); c.append(inl);
     const a=el("div","acts"); const rm=el("button","btn small ghost","Excluir"); rm.onclick=async()=>{ if(!confirm("Excluir esta venda?")) return; try{ await del("gilcar_vendas",v.id); await loadAll(); }catch(e){ alert(e.message); } }; a.append(rm); c.append(a); return c;
-  }):[el("p","empty","Nenhuma venda registrada ainda.")]));
+  }):[el("p","empty","Nenhum cliente cadastrado ainda. Use o formulário acima.")]));
 }
 
 /* ---------- avisos: 1 ano de compra e fim de financiamento ---------- */
@@ -363,7 +455,19 @@ function alertList(){
   return out.sort((x,y)=>(x.ok-y.ok)||x.dias-y.dias);
 }
 const quando=d=>d===0?"é hoje":d>0?`em ${d} dia${d>1?"s":""}`:`há ${-d} dia${d<-1?"s":""}`;
-function renderAvisos(){
+function renderProximos(){
+  const t=todayD(), ev=[];
+  VENDAS.forEach(v=>{ const a=parseD(v.data_compra); a.setFullYear(a.getFullYear()+1); if(!v.aviso_1ano_ok) ev.push({v,t:"1 ano de compra",d:a});
+    if(v.financiado&&v.data_fim_financiamento&&!v.aviso_fin_ok) ev.push({v,t:"Fim do financiamento",d:parseD(v.data_fim_financiamento)});
+    if(v.lembrete_data&&!v.lembrete_ok) ev.push({v,t:"Seu lembrete"+(v.lembrete_nota?": "+v.lembrete_nota:""),d:parseD(v.lembrete_data)}); });
+  const L=ev.map(x=>({...x,n:days(x.d,t)})).filter(x=>x.n<=90).sort((a,b)=>a.n-b.n).slice(0,6);
+  $("#proximos").replaceChildren(...(L.length?L.map(x=>{ const u=el("div","up"); u.append(thumb(carById(x.v.car_id)||carByText(x.v.carro),"sm")); const d=el("div"); d.append(el("b","",x.v.cliente),el("small","",x.t+" · "+fmtD(isoD(x.d)))); u.append(d);
+    const ch=el("span","chipd "+(x.n<=0?"red":x.n<=15?"amber":""),x.n===0?"hoje":x.n>0?"em "+x.n+" d":"atrasado "+(-x.n)+" d"); u.append(ch); return u; }):[el("p","empty","Nada nos próximos 90 dias. Cadastre os clientes que compraram na aba Clientes e compras.")]));
+  const fin=VENDAS.filter(v=>v.financiado&&v.data_fim_financiamento&&parseD(v.data_fim_financiamento)>=t).length;
+  const rows=[["Clientes cadastrados",VENDAS.length],["Com financiamento ativo",fin],["Faturamento total registrado",brl(VENDAS.reduce((s,v)=>s+Number(v.valor),0))],["Agendamentos recebidos",LEADS.length]];
+  $("#cliRes").replaceChildren(...rows.map(([a,b])=>{ const r=el("div","bar"); r.style.gridTemplateColumns="1fr auto"; r.append(el("span","",a),el("span","",b)); return r; }));
+}
+function renderAvisos(){ renderProximos();
   const L=alertList(), abertos=L.filter(x=>!x.ok);
   const b=$("#avisoBadge"); b.hidden=!abertos.length; b.textContent=abertos.length;
   const ban=$("#alertBanner"); ban.hidden=!abertos.length;
@@ -382,6 +486,9 @@ function renderAvisos(){
   }):[el("p","empty","Nenhum aviso por enquanto. Registre as vendas (com a data de fim do financiamento) e os avisos aparecem aqui.")]));
 }
 
+/* ---------- notificação do navegador (só com o painel aberto) ---------- */
+$("#notifBtn").onclick=async()=>{ if(!("Notification" in window)){ alert("Este navegador não permite notificações."); return; } const p=await Notification.requestPermission(); if(p==="granted"){ $("#notifBtn").textContent="🔔 Notificação ativada"; notifyDue(true); } };
+function notifyDue(force){ try{ if(!("Notification" in window)||Notification.permission!=="granted") return; const n=alertList().filter(x=>!x.ok&&x.dias<=0).length; if(!n) return; const k="gilcar-notif-"+isoD(todayD()); if(!force&&localStorage.getItem(k)) return; localStorage.setItem(k,"1"); new Notification("Painel Gilcar",{body:n+" aviso(s) de pós-venda para hoje ou atrasado(s)."}); }catch(e){} }
 /* ---------- início ---------- */
 if(session){ start(); } else { $("#auth").hidden=false; }
 </script>
