@@ -83,6 +83,11 @@ body{background:radial-gradient(1200px 500px at 50% -200px,#2a0b0e 0,var(--bg) 7
 .up{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.up:last-child{border:0}.up>div:not(.thumb){flex:1;min-width:0}.up b{font-size:14px;display:block}.up small{color:var(--mut)}
 .chipd{font-size:12px;font-weight:800;padding:3px 10px;border-radius:20px;background:#202027;white-space:nowrap}.chipd.red{background:var(--red)}.chipd.amber{background:var(--warn);color:#1a1000}
 .preview{display:flex;gap:12px;align-items:center;margin:-4px 0 12px}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;min-width:760px}.tbl th,.tbl td{padding:10px 12px;text-align:right;white-space:nowrap}
+.tbl th:first-child,.tbl td:first-child{text-align:left;position:sticky;left:0;background:var(--panel)}
+.tbl thead th{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--line)}
+.tbl tbody tr{border-bottom:1px solid #1f1f25}.tbl tbody tr.hoje td{background:rgba(227,6,19,.12)}.tbl tfoot td{font-weight:800;border-top:2px solid var(--line)}
+.tbl td.z{color:#5d5d68}
 .logo{height:30px;width:auto;display:block;opacity:.9}.logo.big{height:56px;margin:0 auto 10px}
 header.top h1{display:flex;align-items:center;gap:12px;font-size:15px;font-weight:600;color:var(--mut)}
 header.top .wrap{min-height:56px}
@@ -138,6 +143,7 @@ nav{position:sticky;top:56px;z-index:4;background:var(--bg);margin:0 -14px;paddi
   <div class="wrap">
     <nav role="tablist" aria-label="Seções">
       <button role="tab" data-tab="resumo" aria-selected="true">Resumo</button>
+      <button role="tab" data-tab="rel" aria-selected="false">Relatórios</button>
       <button role="tab" data-tab="leads" aria-selected="false">Agendamentos</button>
       <button role="tab" data-tab="vendas" aria-selected="false">Clientes e compras</button>
       <button role="tab" data-tab="avisos" aria-selected="false">Avisos<span class="badge" id="avisoBadge" hidden>0</span></button>
@@ -155,6 +161,15 @@ nav{position:sticky;top:56px;z-index:4;background:var(--bg);margin:0 -14px;paddi
         <div class="cols"><div class="card"><h2>Carros mais escolhidos</h2><div id="carros"></div></div>
           <div class="card"><h2>Próximos avisos</h2><div id="proximos"></div></div></div>
         <div class="two"><div class="card"><h2>Visitantes por dia</h2><div class="days" id="dias" role="img" aria-label="Gráfico de visitantes por dia"></div><p class="note" id="diasNote"></p></div><div class="card"><h2>Resumo de clientes</h2><div id="cliRes"></div></div></div>
+      </section>
+
+      <section id="t-rel" hidden>
+        <div id="relHoje" class="grid g4"></div>
+        <div class="toolbar"><label>Tipo de relatório<select id="relTipo"><option value="dia">Diário (dia a dia)</option><option value="mes">Mensal (mês a mês)</option></select></label>
+          <label id="relMesW">Mês<input type="month" id="relMes"></label>
+          <button class="btn ghost small" id="relCsv" style="flex:none;min-width:130px">Baixar planilha (CSV)</button></div>
+        <div class="card" style="padding:0"><div style="overflow-x:auto"><table class="tbl" id="relTbl"></table></div></div>
+        <p class="note">Visitantes e etapas contam pessoas diferentes por dia; no relatório mensal, uma pessoa que voltou em dias diferentes conta em cada dia, então o mês pode somar mais que os visitantes únicos do Resumo. *Mensagens = confirmaram o agendamento e abriram o WhatsApp.</p>
       </section>
 
       <section id="t-leads" hidden>
@@ -332,7 +347,7 @@ async function start(){
 /* ---------- abas ---------- */
 $$("nav button").forEach(b=>b.onclick=()=>{
   $$("nav button").forEach(x=>x.setAttribute("aria-selected",x===b));
-  ["resumo","leads","vendas","avisos"].forEach(t=>$("#t-"+t).hidden=t!==b.dataset.tab);
+  ["resumo","rel","leads","vendas","avisos"].forEach(t=>$("#t-"+t).hidden=t!==b.dataset.tab);
 });
 const goTab=t=>$(`nav [data-tab=${t}]`).click();
 
@@ -341,7 +356,7 @@ let LEADS=[], VENDAS=[];
 async function loadAll(){
   try{ [LEADS,VENDAS]=await Promise.all([rest("gilcar_leads?select=*&order=created_at.desc&limit=500"),rest("gilcar_vendas?select=*&order=data_compra.desc&limit=1000")]); }
   catch(e){ alert("Não foi possível carregar: "+e.message); return; }
-  renderLeads(); renderVendas(); renderAvisos(); loadStats(); notifyDue();
+  renderLeads(); renderVendas(); renderAvisos(); loadStats(); loadHoje(); loadRel(); notifyDue();
 }
 function range(){
   const p=$("#period").value, now=new Date(), t=todayD(), end=new Date(t); end.setDate(end.getDate()+1);
@@ -486,6 +501,44 @@ function renderAvisos(){ renderProximos();
   }):[el("p","empty","Nenhum aviso por enquanto. Registre as vendas (com a data de fim do financiamento) e os avisos aparecem aqui.")]));
 }
 
+/* ---------- relatórios diário e mensal ---------- */
+const mesAtual=()=>{ const t=todayD(); return t.getFullYear()+"-"+pad(t.getMonth()+1); };
+$("#relMes").value=mesAtual();
+const MESES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+let REL=[];
+async function loadRel(){
+  const tipo=$("#relTipo").value; $("#relMesW").hidden=tipo!=="dia"; let from,to;
+  if(tipo==="dia"){ const [y,m]=($("#relMes").value||mesAtual()).split("-").map(Number); from=new Date(y,m-1,1); to=new Date(y,m,0); }
+  else { const t=todayD(); from=new Date(t.getFullYear(),t.getMonth()-11,1); to=new Date(t.getFullYear(),t.getMonth()+1,0); }
+  try{ REL=await rpc("gilcar_report",{p_gran:tipo,p_from:isoD(from),p_to:isoD(to)}); }catch(e){ $("#relTbl").replaceChildren(); alert("Erro no relatório: "+e.message); return; }
+  renderRel(tipo);
+}
+const pc=(a,b)=>b?(a/b*100).toLocaleString("pt-BR",{maximumFractionDigits:1})+"%":"—";
+function renderRel(tipo){
+  const cols=[["visitantes","Visitantes"],["cliques","Clicaram"],["carro","Escolheram carro"],["agenda","Abriram agenda"],["mensagens","Mensagens*"],["conv","Conversão"],["instagram","Instagram"],["rota","Rotas"],["vendas","Vendas"],["faturamento","Faturamento"]];
+  const label=d=>{ if(tipo==="mes"){ const x=parseD(d); return MESES[x.getMonth()]+" de "+x.getFullYear(); } const x=parseD(d); return fmtD(d)+" · "+["dom","seg","ter","qua","qui","sex","sáb"][x.getDay()]; };
+  const tot={}; cols.forEach(([k])=>tot[k]=0); REL.forEach(r=>cols.forEach(([k])=>{ if(k!=="conv") tot[k]+=Number(r[k]||0); }));
+  const val=(r,k)=>k==="conv"?pc(r.mensagens,r.visitantes):k==="faturamento"?brl(r.faturamento):r[k];
+  const th=el("thead"),trh=el("tr"); trh.append(el("th","",tipo==="mes"?"Mês":"Dia")); cols.forEach(([,n])=>trh.append(el("th","",n))); th.append(trh);
+  const tb=el("tbody"); const hojeIso=isoD(todayD()), mesIso=isoD(new Date(todayD().getFullYear(),todayD().getMonth(),1));
+  REL.forEach(r=>{ const tr=el("tr",(tipo==="dia"&&r.dia===hojeIso)||(tipo==="mes"&&r.dia===mesIso)?"hoje":""); tr.append(el("td","",label(r.dia))); cols.forEach(([k])=>{ const v=val(r,k); const td=el("td",(r[k]===0||v==="—")&&k!=="conv"?"z":"",v); tr.append(td); }); tb.append(tr); });
+  if(!REL.length){ const tr=el("tr"),td=el("td","empty","Sem dados neste período."); td.colSpan=cols.length+1; td.style.textAlign="center"; tr.append(td); tb.append(tr); }
+  const tf=el("tfoot"),trf=el("tr"); trf.append(el("td","","Total")); cols.forEach(([k])=>trf.append(el("td","",k==="conv"?pc(tot.mensagens,tot.visitantes):k==="faturamento"?brl(tot.faturamento):tot[k]))); tf.append(trf);
+  $("#relTbl").replaceChildren(th,tb,tf);
+  window._relCols=cols; window._relTipo=tipo;
+}
+async function loadHoje(){
+  const t=todayD(), m0=new Date(t.getFullYear(),t.getMonth(),1);
+  try{ const [d,m]=await Promise.all([rpc("gilcar_report",{p_gran:"dia",p_from:isoD(t),p_to:isoD(t)}),rpc("gilcar_report",{p_gran:"mes",p_from:isoD(m0),p_to:isoD(t)})]);
+    const a=d[0]||{visitantes:0,mensagens:0,faturamento:0}, b=m[0]||{visitantes:0,mensagens:0,faturamento:0};
+    const mk=(l,v,c,h)=>{ const k=el("div","kpi big "+c); k.append(el("small","",l),el("strong","",v)); if(h) k.append(el("span","hint",h)); return k; };
+    $("#relHoje").replaceChildren(mk("Visitantes hoje",a.visitantes,"",null),mk("Mensagens hoje*",a.mensagens,"hot",pc(a.mensagens,a.visitantes)+" de conversão"),mk("Visitantes no mês",b.visitantes,"","Soma dos dias do mês"),mk("Mensagens no mês*",b.mensagens,"hot",pc(b.mensagens,b.visitantes)+" de conversão"));
+  }catch(e){}
+}
+$("#relTipo").onchange=$("#relMes").onchange=loadRel;
+$("#relCsv").onclick=()=>{ if(!REL.length) return; const cols=window._relCols, esc=x=>'"'+String(x).replace(/"/g,'""')+'"';
+  const rows=[["Período",...cols.map(c=>c[1])].map(esc).join(";")]; REL.forEach(r=>rows.push([r.dia,...cols.map(([k])=>k==="conv"?pc(r.mensagens,r.visitantes):String(r[k]).replace(".",","))].map(esc).join(";")));
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob(["\ufeff"+rows.join("\n")],{type:"text/csv;charset=utf-8"})); a.download="relatorio-gilcar-"+window._relTipo+".csv"; a.click(); };
 /* ---------- notificação do navegador (só com o painel aberto) ---------- */
 $("#notifBtn").onclick=async()=>{ if(!("Notification" in window)){ alert("Este navegador não permite notificações."); return; } const p=await Notification.requestPermission(); if(p==="granted"){ $("#notifBtn").textContent="🔔 Notificação ativada"; notifyDue(true); } };
 function notifyDue(force){ try{ if(!("Notification" in window)||Notification.permission!=="granted") return; const n=alertList().filter(x=>!x.ok&&x.dias<=0).length; if(!n) return; const k="gilcar-notif-"+isoD(todayD()); if(!force&&localStorage.getItem(k)) return; localStorage.setItem(k,"1"); new Notification("Painel Gilcar",{body:n+" aviso(s) de pós-venda para hoje ou atrasado(s)."}); }catch(e){} }
