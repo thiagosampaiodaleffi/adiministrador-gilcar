@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0b0b0e">
+<title>Painel Gilcar</title>
+<style>
+:root{--red:#e30613;--bg:#0b0b0e;--panel:#15151a;--line:#2a2a31;--txt:#f4f4f6;--mut:#a4a4ae;--gold:#ffc94a;--ok:#2fbf71;--warn:#ff9f1c}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font:400 16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;padding-bottom:40px}
+[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{width:min(1100px,100% - 28px);margin-inline:auto}
+h1{font-size:22px}h2{font-size:18px;margin-bottom:12px}h3{font-size:15px;color:var(--mut);font-weight:600;margin-bottom:8px}
+.btn{min-height:46px;padding:0 18px;border:0;border-radius:10px;background:var(--red);color:#fff;font-weight:700;cursor:pointer}
+.btn.ghost{background:#202027;border:1px solid var(--line)}.btn.small{min-height:38px;padding:0 12px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:default}
+input,select,textarea{width:100%;min-height:46px;padding:8px 12px;background:#101015;border:1px solid var(--line);border-radius:10px}
+textarea{min-height:60px;resize:vertical}
+label{display:block;font-size:14px;color:var(--mut);margin-bottom:12px}label input,label select,label textarea{margin-top:4px;color:var(--txt)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.err{color:#ff8a8f;font-size:14px;margin-top:8px;min-height:20px}
+.ok{color:var(--ok)}
+/* login */
+#auth{min-height:100vh;display:grid;place-items:center;padding:20px}
+#auth .card{width:min(420px,100%)}
+.brand{font:italic 900 34px/1 Arial Narrow,Arial,sans-serif;letter-spacing:.04em;text-transform:uppercase;text-align:center;margin-bottom:4px}.brand b{color:var(--red)}
+.sub{text-align:center;color:var(--mut);margin-bottom:18px;font-size:14px}
+.link{background:none;border:0;color:var(--mut);text-decoration:underline;cursor:pointer;min-height:40px}
+/* app */
+header.top{position:sticky;top:0;z-index:5;background:rgba(11,11,14,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:12px;min-height:58px}
+header.top h1{flex:1}header.top h1 b{color:var(--red)}
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px 0;scrollbar-width:none}
+nav button{flex:none;min-height:42px;padding:0 16px;border-radius:30px;background:#17171c;border:1px solid var(--line);cursor:pointer;font-weight:600}
+nav button[aria-selected=true]{background:var(--red);border-color:var(--red)}
+.badge{display:inline-block;min-width:20px;padding:0 6px;margin-left:6px;border-radius:20px;background:var(--gold);color:#1a1200;font-size:12px;font-weight:800;text-align:center}
+main{padding-top:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.kpi small{display:block;color:var(--mut);font-size:13px;line-height:1.3;min-height:34px}
+.kpi strong{display:block;font-size:30px;line-height:1.1;margin-top:4px}
+.kpi.hot{border-color:var(--red);background:linear-gradient(135deg,rgba(227,6,19,.2),var(--panel))}
+.kpi.gold{border-color:rgba(255,201,74,.6);background:linear-gradient(135deg,rgba(255,201,74,.12),var(--panel))}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
+.bar{display:grid;grid-template-columns:150px 1fr 54px;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.bar i{display:block;height:14px;border-radius:7px;background:linear-gradient(90deg,var(--red),#ff5a63);min-width:3px}
+.bar span:last-child{text-align:right;font-weight:700}
+.days{display:flex;align-items:flex-end;gap:3px;height:110px;margin-top:6px}
+.days i{flex:1;min-width:3px;background:var(--red);border-radius:3px 3px 0 0;opacity:.85}
+.note{color:var(--mut);font-size:13px;line-height:1.4;margin-top:10px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:14px}
+.toolbar>*{flex:1;min-width:150px}.toolbar label{margin:0}
+.item{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.item .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.item strong{font-size:17px}.item .meta{color:var(--mut);font-size:14px;margin-top:2px}
+.item .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.item select{width:auto;min-height:38px;font-size:14px}
+.pill{display:inline-block;padding:2px 10px;border-radius:20px;font-size:12px;font-weight:700;border:1px solid var(--line)}
+.pill.prem{border-color:var(--gold);color:var(--gold)}
+.alert{border-left:5px solid #3a8dde}.alert.amber{border-left-color:var(--warn)}.alert.red{border-left-color:var(--red)}
+.alert.done{opacity:.55}
+a.wa{color:#6be3a2;text-decoration:none;font-weight:600}
+.empty{color:var(--mut);text-align:center;padding:28px 10px}
+.form2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.form2 .full{grid-column:1/-1}.chk{display:flex;align-items:center;gap:10px;color:var(--txt);margin:6px 0 12px}.chk input{width:22px;min-height:22px;margin:0}
+@media(max-width:720px){.two,.form2{grid-template-columns:1fr}.bar{grid-template-columns:110px 1fr 44px}}
+</style>
+</head>
+<body>
+
+<section id="auth">
+  <div class="card">
+    <p class="brand">Gil<b>car</b></p>
+    <p class="sub">Painel administrativo · acesso restrito</p>
+    <form id="loginForm" novalidate>
+      <label>E-mail<input id="email" type="email" autocomplete="username" required></label>
+      <label>Senha<input id="pass" type="password" autocomplete="current-password" minlength="8" required></label>
+      <button class="btn" style="width:100%" id="loginBtn">Entrar</button>
+      <p class="err" id="authMsg" role="alert"></p>
+      <div style="text-align:center"><button type="button" class="link" id="toggleMode">Primeiro acesso? Criar conta</button></div>
+    </form>
+  </div>
+</section>
+
+<section id="claim" hidden style="min-height:100vh;display:grid;place-items:center;padding:20px">
+  <div class="card" style="width:min(440px,100%)">
+    <h2>Ativar seu painel</h2>
+    <p class="sub" style="text-align:left">Esta conta ainda não é a administradora. Digite o código de ativação que você recebeu. Ele só funciona uma vez.</p>
+    <form id="claimForm">
+      <label>Código de ativação<input id="code" autocomplete="off" maxlength="30" style="text-transform:uppercase"></label>
+      <button class="btn" style="width:100%">Ativar</button>
+      <p class="err" id="claimMsg" role="alert"></p>
+    </form>
+    <button class="link" id="logout1">Sair</button>
+  </div>
+</section>
+
+<div id="app" hidden>
+  <header class="top"><div class="wrap">
+    <h1>Gil<b>car</b> · Painel</h1>
+    <button class="btn ghost small" id="refresh">Atualizar</button>
+    <button class="btn ghost small" id="logout">Sair</button>
+  </div></header>
+  <div class="wrap">
+    <nav role="tablist" aria-label="Seções">
+      <button role="tab" data-tab="resumo" aria-selected="true">Resumo</button>
+      <button role="tab" data-tab="leads" aria-selected="false">Agendamentos</button>
+      <button role="tab" data-tab="vendas" aria-selected="false">Vendas</button>
+      <button role="tab" data-tab="avisos" aria-selected="false">Avisos<span class="badge" id="avisoBadge" hidden>0</span></button>
+    </nav>
+
+    <main>
+      <section id="t-resumo">
+        <div id="alertBanner" class="item alert amber" hidden></div>
+        <div class="toolbar"><label>Período<select id="period">
+          <option value="mes">Este mês</option><option value="7">Últimos 7 dias</option><option value="30">Últimos 30 dias</option><option value="tudo">Tudo</option></select></label></div>
+        <div id="kpis" class="grid"></div>
+        <div class="two"><div class="card"><h2>Funil de agendamento</h2><div id="funil"></div><p class="note">* O site sabe que o cliente confirmou e abriu o WhatsApp com a mensagem pronta, mas não sabe se ele apertou “enviar”. Em Agendamentos, marque quem respondeu.</p></div>
+          <div class="card"><h2>Interesse no site</h2><div id="engaj"></div></div></div>
+        <div class="two"><div class="card"><h2>Carros mais escolhidos</h2><div id="carros"></div></div>
+          <div class="card"><h2>Visitantes por dia</h2><div class="days" id="dias" role="img" aria-label="Gráfico de visitantes por dia"></div><p class="note" id="diasNote"></p></div></div>
+      </section>
+
+      <section id="t-leads" hidden>
+        <div class="toolbar"><label>Buscar<input id="qLead" type="search" placeholder="Nome, telefone ou carro"></label>
+          <label>Situação<select id="fLead"><option value="">Todas</option><option value="novo">Novo</option><option value="respondeu">Respondeu</option><option value="compareceu">Compareceu</option><option value="faltou">Faltou</option><option value="comprou">Comprou</option><option value="cancelado">Cancelado</option></select></label></div>
+        <div id="leads"></div>
+      </section>
+
+      <section id="t-vendas" hidden>
+        <div class="card" style="margin-bottom:16px"><h2 id="formTitle">Registrar venda</h2>
+          <form id="vendaForm" class="form2" novalidate>
+            <label>Cliente<input id="v-cliente" maxlength="80"></label>
+            <label>Telefone / WhatsApp<input id="v-tel" inputmode="tel" maxlength="20" placeholder="(11) 90000-0000"></label>
+            <label class="full">Carro vendido<input id="v-carro" maxlength="200" placeholder="Ex.: Toyota Corolla 2022/2023"></label>
+            <label>Data da compra<input id="v-data" type="date"></label>
+            <label>Valor da venda (R$)<input id="v-valor" inputmode="decimal" placeholder="85.000,00"></label>
+            <label class="chk full"><input id="v-fin" type="checkbox"> Cliente financiou</label>
+            <label class="full" id="v-fimw" hidden>Data em que termina o financiamento<input id="v-fim" type="date"></label>
+            <label class="full">Observações (opcional)<textarea id="v-notas" maxlength="1000"></textarea></label>
+            <div class="full"><button class="btn">Salvar venda</button> <span class="err" id="vMsg" role="alert"></span></div>
+          </form></div>
+        <div class="grid" id="vendaKpis"></div>
+        <div id="vendas"></div>
+      </section>
+
+      <section id="t-avisos" hidden>
+        <p class="note" style="margin-bottom:12px">Aparecem aqui quando falta pouco (ou já passou) para o cliente completar <b>1 ano de compra</b> e para o <b>fim do financiamento</b>. Marque como feito depois de entrar em contato.</p>
+        <div id="avisos"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script>
+/* ============ CONFIGURAÇÃO ============ */
+const SB = { url:"https://fhmbkwclvtabcsdwcpvt.supabase.co", key:"sb_publishable_VHx_9Gl4I2kFtTRXe-UA7A_208yijHK" };
+const WA_LOJA = "551143676767";
+/* ======================================= */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const el=(t,c,x)=>{const e=document.createElement(t); if(c)e.className=c; if(x!=null)e.textContent=x; return e;};
+const brl=n=>Number(n||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const pad=n=>String(n).padStart(2,"0");
+const parseD=s=>{const [y,m,d]=s.split("-").map(Number); return new Date(y,m-1,d);};
+const fmtD=s=>{const d=parseD(s); return `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`;};
+const isoD=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const todayD=()=>{const d=new Date(); d.setHours(0,0,0,0); return d;};
+const days=(a,b)=>Math.round((a-b)/864e5);
+
+/* ---------- sessão e API ---------- */
+let session=null;
+try{ session=JSON.parse(localStorage.getItem("gilcar-admin")||"null"); }catch(e){}
+const saveSession=s=>{ session=s; try{ s?localStorage.setItem("gilcar-admin",JSON.stringify(s)):localStorage.removeItem("gilcar-admin"); }catch(e){} };
+async function authCall(path,body){
+  const r=await fetch(SB.url+"/auth/v1/"+path,{method:"POST",headers:{apikey:SB.key,"Content-Type":"application/json"},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.msg||j.error_description||j.message||"Erro de acesso"); return j;
+}
+const toSession=j=>({access:j.access_token,refresh:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000});
+async function refresh(){ const j=await authCall("token?grant_type=refresh_token",{refresh_token:session.refresh}); saveSession(toSession(j)); }
+async function api(path,opts={},retry=true){
+  if(session&&Date.now()>session.exp-30000&&retry){ try{ await refresh(); }catch(e){ saveSession(null); location.reload(); throw e; } }
+  const r=await fetch(SB.url+path,{...opts,headers:{apikey:SB.key,Authorization:"Bearer "+(session?session.access:SB.key),"Content-Type":"application/json",...(opts.headers||{})}});
+  if(r.status===401&&retry&&session){ try{ await refresh(); return api(path,opts,false); }catch(e){ saveSession(null); location.reload(); } }
+  if(!r.ok){ const j=await r.json().catch(()=>({})); throw new Error(j.message||j.msg||"Erro "+r.status); }
+  const t=await r.text(); return t?JSON.parse(t):null;
+}
+const rest=(p,o)=>api("/rest/v1/"+p,o);
+const rpc=(n,a)=>api("/rest/v1/rpc/"+n,{method:"POST",body:JSON.stringify(a||{})});
+const patch=(t,id,b)=>rest(`${t}?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(b)});
+const del=(t,id)=>rest(`${t}?id=eq.${id}`,{method:"DELETE",headers:{Prefer:"return=minimal"}});
+
+/* ---------- login ---------- */
+let signup=false;
+$("#toggleMode").onclick=()=>{ signup=!signup; $("#loginBtn").textContent=signup?"Criar conta":"Entrar"; $("#toggleMode").textContent=signup?"Já tenho conta. Entrar":"Primeiro acesso? Criar conta"; $("#pass").autocomplete=signup?"new-password":"current-password"; $("#authMsg").textContent=""; };
+$("#loginForm").onsubmit=async e=>{
+  e.preventDefault(); const m=$("#authMsg"); m.className="err"; m.textContent="";
+  const email=$("#email").value.trim(), password=$("#pass").value;
+  if(!email||password.length<8){ m.textContent="Digite o e-mail e uma senha de pelo menos 8 caracteres."; return; }
+  $("#loginBtn").disabled=true;
+  try{
+    if(signup){
+      const j=await authCall("signup",{email,password});
+      if(j.access_token){ saveSession(toSession(j)); return start(); }
+      m.className="err ok"; m.textContent="Conta criada. Confirme o e-mail que enviamos e depois entre aqui."; signup=false; $("#toggleMode").click(); $("#toggleMode").click(); signup=false; $("#loginBtn").textContent="Entrar";
+    } else { saveSession(toSession(await authCall("token?grant_type=password",{email,password}))); await start(); }
+  }catch(x){ m.textContent=/invalid/i.test(x.message)?"E-mail ou senha incorretos.":x.message; }
+  finally{ $("#loginBtn").disabled=false; }
+};
+$("#claimForm").onsubmit=async e=>{
+  e.preventDefault(); const m=$("#claimMsg"); m.textContent="";
+  try{ const ok=await rpc("gilcar_claim_admin",{p_code:$("#code").value.trim().toUpperCase()}); if(ok) return start(); m.textContent="Código inválido ou o painel já foi ativado."; }
+  catch(x){ m.textContent=x.message; }
+};
+const logout=()=>{ saveSession(null); location.reload(); };
+$("#logout").onclick=$("#logout1").onclick=logout;
+$("#refresh").onclick=()=>loadAll();
+
+async function start(){
+  $("#auth").hidden=true;
+  let admin=false; try{ admin=await rpc("gilcar_is_admin"); }catch(e){ saveSession(null); $("#auth").hidden=false; return; }
+  if(!admin){ $("#claim").hidden=false; $("#app").hidden=true; return; }
+  $("#claim").hidden=true; $("#app").hidden=false; loadAll();
+}
+
+/* ---------- abas ---------- */
+$$("nav button").forEach(b=>b.onclick=()=>{
+  $$("nav button").forEach(x=>x.setAttribute("aria-selected",x===b));
+  ["resumo","leads","vendas","avisos"].forEach(t=>$("#t-"+t).hidden=t!==b.dataset.tab);
+});
+const goTab=t=>$(`nav [data-tab=${t}]`).click();
+
+/* ---------- carga ---------- */
+let LEADS=[], VENDAS=[];
+async function loadAll(){
+  try{ [LEADS,VENDAS]=await Promise.all([rest("gilcar_leads?select=*&order=created_at.desc&limit=500"),rest("gilcar_vendas?select=*&order=data_compra.desc&limit=1000")]); }
+  catch(e){ alert("Não foi possível carregar: "+e.message); return; }
+  renderLeads(); renderVendas(); renderAvisos(); loadStats();
+}
+function range(){
+  const p=$("#period").value, now=new Date(), t=todayD(), end=new Date(t); end.setDate(end.getDate()+1);
+  let from;
+  if(p==="mes") from=new Date(now.getFullYear(),now.getMonth(),1);
+  else if(p==="tudo") from=new Date(2020,0,1);
+  else { from=new Date(t); from.setDate(from.getDate()-(+p-1)); }
+  if(p==="mes") end.setTime(new Date(now.getFullYear(),now.getMonth()+1,1).getTime());
+  return [from,end];
+}
+$("#period").onchange=loadStats;
+const ev=(s,k,f="unicos")=>(s.por_evento[k]||{})[f]||0;
+async function loadStats(){
+  const [from,to]=range(); let s;
+  try{ s=await rpc("gilcar_stats",{p_from:from.toISOString(),p_to:to.toISOString()}); }catch(e){ $("#kpis").replaceChildren(el("p","empty","Erro ao carregar: "+e.message)); return; }
+  const pct=(a,b)=>b?(a/b*100).toLocaleString("pt-BR",{maximumFractionDigits:1})+"%":"—";
+  const k=[
+    ["Visitantes únicos",s.visitantes,""],
+    ["Clicaram em “Quero garantir meu voucher”",ev(s,"start_click"),""],
+    ["Mandaram mensagem*\n(confirmaram e abriram o WhatsApp)",s.leads,"hot"],
+    ["Não confirmaram\n(abriram o agendamento e saíram)",s.agenda_sem_confirmar,""],
+    ["Taxa de conversão\n(mensagens ÷ visitantes)",pct(s.leads,s.visitantes),"hot"],
+    ["Faturamento no período",brl(s.faturamento),"gold"],
+    ["Vendas no período",s.vendas_qtd,"gold"],
+    ["Vendas ÷ mensagens",pct(s.vendas_qtd,s.leads),""]
+  ];
+  $("#kpis").replaceChildren(...k.map(([l,v,c])=>{ const d=el("div","kpi "+c); const sm=el("small"); sm.style.whiteSpace="pre-line"; sm.textContent=l; d.append(sm,el("strong","",v)); return d; }));
+  const f=[["Visitaram a página",s.visitantes],["Clicaram em Quero garantir",ev(s,"start_click")],["Escolheram um carro",ev(s,"car_select")],["Abriram o agendamento",ev(s,"schedule_open")],["Confirmaram*",s.leads]];
+  const mx=Math.max(1,...f.map(x=>x[1]));
+  $("#funil").replaceChildren(...f.map(([l,v])=>bar(l,v,mx)));
+  const g=[["Ver detalhes do carro",ev(s,"details_click","total")],["Horário Premium escolhido",ev(s,"premium_select","unicos")],["Instagram",ev(s,"instagram_click","total")],["Rota (Waze/Maps)",ev(s,"route_click","total")],["Ligar",ev(s,"phone_click","total")],["WhatsApp (botões)",ev(s,"whatsapp_float","total")+ev(s,"whatsapp_contact","total")],["Adicionou à agenda",ev(s,"ics_click","total")]];
+  const mg=Math.max(1,...g.map(x=>x[1])); $("#engaj").replaceChildren(...g.map(([l,v])=>bar(l,v,mg)));
+  const cs=s.carros||[]; const mc=Math.max(1,...cs.map(c=>c.n));
+  $("#carros").replaceChildren(...(cs.length?cs.map(c=>bar(c.carro?c.carro.replace(/\s*\(cód.*$/,""):"Cód. "+c.car_id,c.n,mc)):[el("p","empty","Ainda sem dados.")]));
+  const ds=s.dias||[], md=Math.max(1,...ds.map(d=>d.visitantes));
+  $("#dias").replaceChildren(...ds.map(d=>{ const i=el("i"); i.style.height=Math.max(4,d.visitantes/md*100)+"%"; i.title=`${fmtD(d.dia)}: ${d.visitantes} visitante(s)`; return i; }));
+  $("#diasNote").textContent=ds.length?`Pico: ${md} visitante(s) em um dia. Passe o mouse (ou toque) nas barras.`:"Ainda sem visitas no período.";
+}
+function bar(l,v,mx){ const d=el("div","bar"); const i=el("i"); i.style.width=Math.max(1,v/mx*100)+"%"; const w=el("span"); w.append(i); d.append(el("span","",l),w,el("span","",v)); return d; }
+
+/* ---------- agendamentos ---------- */
+const STATUS={novo:"Novo",respondeu:"Respondeu",compareceu:"Compareceu",faltou:"Faltou",comprou:"Comprou",cancelado:"Cancelado"};
+const waLink=(tel,txt)=>{ const n=(tel||"").replace(/\D/g,""); return `https://wa.me/${n.length<=11?"55"+n:n}?text=${encodeURIComponent(txt)}`; };
+$("#qLead").oninput=$("#fLead").onchange=()=>renderLeads();
+function renderLeads(){
+  const q=$("#qLead").value.toLowerCase().trim(), f=$("#fLead").value;
+  const list=LEADS.filter(l=>(!f||l.status===f)&&(!q||[l.nome,l.telefone,l.carro].join(" ").toLowerCase().includes(q)));
+  $("#leads").replaceChildren(...(list.length?list.map(leadCard):[el("p","empty",LEADS.length?"Nenhum resultado.":"Nenhum agendamento ainda. Eles aparecem aqui assim que um cliente confirmar.")]));
+}
+function leadCard(l){
+  const c=el("div","item"); const r=el("div","row"); const left=el("div");
+  left.append(el("strong","",l.nome)); const m=el("div","meta");
+  const a=el("a","wa",l.telefone); a.href=waLink(l.telefone,`Olá, ${l.nome}! Aqui é da Gilcar. Recebemos o seu pedido de visita.`); a.target="_blank"; a.rel="noopener";
+  m.append(a,document.createTextNode(" · "+(l.carro||"Sem carro informado"))); left.append(m);
+  const m2=el("div","meta","Visita: "+(l.data_visita?fmtD(l.data_visita):"—")+" às "+(l.horario||"—")+"  ·  pedido em "+new Date(l.created_at).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"}));
+  left.append(m2); r.append(left); const right=el("div");
+  if(l.premium) right.append(el("span","pill prem","★ Horário Premium")); r.append(right); c.append(r);
+  const acts=el("div","acts"); const sel=el("select"); sel.setAttribute("aria-label","Situação de "+l.nome);
+  Object.entries(STATUS).forEach(([k,v])=>{ const o=new Option(v,k); o.selected=k===l.status; sel.add(o); });
+  sel.onchange=async()=>{ try{ await patch("gilcar_leads",l.id,{status:sel.value}); l.status=sel.value; }catch(e){ alert(e.message); sel.value=l.status; } };
+  const notas=el("input"); notas.placeholder="Anotação"; notas.value=l.notas||""; notas.style.cssText="flex:1;min-width:140px;min-height:38px;font-size:14px"; notas.maxLength=1000;
+  notas.onchange=async()=>{ try{ await patch("gilcar_leads",l.id,{notas:notas.value}); l.notas=notas.value; }catch(e){ alert(e.message); } };
+  const vend=el("button","btn small ghost","Registrar venda"); vend.onclick=()=>{ resetForm(); $("#v-cliente").value=l.nome; $("#v-tel").value=l.telefone; $("#v-carro").value=(l.carro||"").replace(/\s*\(cód.*$/,""); goTab("vendas"); $("#v-data").focus(); };
+  const rm=el("button","btn small ghost","Excluir"); rm.onclick=async()=>{ if(!confirm("Excluir este agendamento e os dados do cliente?")) return; try{ await del("gilcar_leads",l.id); LEADS=LEADS.filter(x=>x.id!==l.id); renderLeads(); }catch(e){ alert(e.message); } };
+  acts.append(sel,notas,vend,rm); c.append(acts); return c;
+}
+
+/* ---------- vendas ---------- */
+$("#v-fin").onchange=()=>{ $("#v-fimw").hidden=!$("#v-fin").checked; };
+function resetForm(){ $("#vendaForm").reset(); $("#v-fimw").hidden=true; $("#vMsg").textContent=""; }
+const num=s=>{ const t=String(s).trim().replace(/[R$\s]/g,""); return Number(t.includes(",")?t.replace(/\./g,"").replace(",","."):t); };
+$("#vendaForm").onsubmit=async e=>{
+  e.preventDefault(); const m=$("#vMsg"); m.className="err"; m.textContent="";
+  const b={cliente:$("#v-cliente").value.trim(),telefone:$("#v-tel").value.trim()||null,carro:$("#v-carro").value.trim(),data_compra:$("#v-data").value,valor:num($("#v-valor").value),financiado:$("#v-fin").checked,data_fim_financiamento:$("#v-fin").checked?($("#v-fim").value||null):null,notas:$("#v-notas").value.trim()||null};
+  if(b.cliente.length<2||!b.carro||!b.data_compra||!(b.valor>=0)||$("#v-valor").value.trim()===""){ m.textContent="Preencha cliente, carro, data da compra e valor."; return; }
+  if(b.financiado&&!b.data_fim_financiamento){ m.textContent="Informe quando termina o financiamento."; return; }
+  try{ await rest("gilcar_vendas",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify(b)}); resetForm(); m.className="err ok"; m.textContent="Venda salva."; await loadAll(); }
+  catch(x){ m.textContent=x.message; }
+};
+function renderVendas(){
+  const t=todayD(), mes=VENDAS.filter(v=>{const d=parseD(v.data_compra); return d.getMonth()===t.getMonth()&&d.getFullYear()===t.getFullYear();});
+  const fat=mes.reduce((s,v)=>s+Number(v.valor),0), tot=VENDAS.reduce((s,v)=>s+Number(v.valor),0);
+  const k=[["Faturamento neste mês",brl(fat),"gold"],["Vendas neste mês",mes.length,""],["Faturamento total registrado",brl(tot),""],["Clientes com financiamento ativo",VENDAS.filter(v=>v.financiado&&v.data_fim_financiamento&&parseD(v.data_fim_financiamento)>=t).length,""]];
+  $("#vendaKpis").replaceChildren(...k.map(([l,v,c])=>{ const d=el("div","kpi "+c); d.append(el("small","",l),el("strong","",v)); return d; }));
+  $("#vendas").replaceChildren(...(VENDAS.length?VENDAS.map(v=>{
+    const c=el("div","item"), r=el("div","row"), l=el("div"); l.append(el("strong","",v.cliente));
+    l.append(el("div","meta",`${v.carro} · comprou em ${fmtD(v.data_compra)}`));
+    l.append(el("div","meta",v.financiado?`Financiado · termina em ${fmtD(v.data_fim_financiamento)}`:"À vista / sem financiamento"));
+    r.append(l,el("strong","",brl(v.valor))); c.append(r);
+    const a=el("div","acts"); const rm=el("button","btn small ghost","Excluir"); rm.onclick=async()=>{ if(!confirm("Excluir esta venda?")) return; try{ await del("gilcar_vendas",v.id); await loadAll(); }catch(e){ alert(e.message); } }; a.append(rm); c.append(a); return c;
+  }):[el("p","empty","Nenhuma venda registrada ainda.")]));
+}
+
+/* ---------- avisos: 1 ano de compra e fim de financiamento ---------- */
+function alertList(){
+  const t=todayD(), out=[];
+  VENDAS.forEach(v=>{
+    const a=parseD(v.data_compra); a.setFullYear(a.getFullYear()+1);
+    const d1=days(a,t); if(d1<=15) out.push({v,tipo:"1ano",data:a,dias:d1,ok:v.aviso_1ano_ok});
+    if(v.financiado&&v.data_fim_financiamento){ const f=parseD(v.data_fim_financiamento), d2=days(f,t); if(d2<=30) out.push({v,tipo:"fin",data:f,dias:d2,ok:v.aviso_fin_ok}); }
+  });
+  return out.sort((x,y)=>(x.ok-y.ok)||x.dias-y.dias);
+}
+const quando=d=>d===0?"é hoje":d>0?`em ${d} dia${d>1?"s":""}`:`há ${-d} dia${d<-1?"s":""}`;
+function renderAvisos(){
+  const L=alertList(), abertos=L.filter(x=>!x.ok);
+  const b=$("#avisoBadge"); b.hidden=!abertos.length; b.textContent=abertos.length;
+  const ban=$("#alertBanner"); ban.hidden=!abertos.length;
+  if(abertos.length){ ban.replaceChildren(); const bt=el("button","btn small","Ver avisos"); bt.onclick=()=>goTab("avisos"); const u=abertos.filter(x=>x.dias<=0).length;
+    const row=el("div","row"); row.append(el("strong","",`${abertos.length} aviso(s) de pós-venda`+(u?` · ${u} para hoje ou atrasado(s)`:"")),bt); ban.append(row); }
+  $("#avisos").replaceChildren(...(L.length?L.map(x=>{
+    const c=el("div","item alert "+(x.ok?"done":x.dias<=0?"red":x.dias<=7?"amber":"")), r=el("div","row"), l=el("div");
+    const titulo=x.tipo==="1ano"?`1 ano de compra ${quando(x.dias)}`:`Fim do financiamento ${quando(x.dias)}`;
+    l.append(el("strong","",titulo), el("div","meta",`${x.v.cliente} · ${x.v.carro}`), el("div","meta",(x.tipo==="1ano"?"Comprou em "+fmtD(x.v.data_compra)+" · faz 1 ano em ":"Termina em ")+`${pad(x.data.getDate())}/${pad(x.data.getMonth()+1)}/${x.data.getFullYear()}`));
+    r.append(l); if(x.ok) r.append(el("span","pill","Feito")); c.append(r);
+    const acts=el("div","acts");
+    if(x.v.telefone){ const w=el("a","btn small ghost","Chamar no WhatsApp"); w.style.textDecoration="none"; w.style.display="inline-flex"; w.style.alignItems="center";
+      w.href=waLink(x.v.telefone,x.tipo==="1ano"?`Olá, ${x.v.cliente}! Aqui é da Gilcar. Hoje o seu ${x.v.carro} completa 1 ano com você. Como está tudo? Estamos à disposição!`:`Olá, ${x.v.cliente}! Aqui é da Gilcar. Vimos que o financiamento do seu ${x.v.carro} está chegando ao fim. Parabéns! Podemos conversar sobre as próximas opções?`); w.target="_blank"; w.rel="noopener"; acts.append(w); }
+    const f=el("button","btn small",x.ok?"Reabrir":"Marcar como feito"); f.onclick=async()=>{ try{ await patch("gilcar_vendas",x.v.id,{[x.tipo==="1ano"?"aviso_1ano_ok":"aviso_fin_ok"]:!x.ok}); await loadAll(); }catch(e){ alert(e.message); } };
+    acts.append(f); c.append(acts); return c;
+  }):[el("p","empty","Nenhum aviso por enquanto. Registre as vendas (com a data de fim do financiamento) e os avisos aparecem aqui.")]));
+}
+
+/* ---------- início ---------- */
+if(session){ start(); } else { $("#auth").hidden=false; }
+</script>
+</body>
+</html>
